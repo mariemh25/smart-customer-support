@@ -1,0 +1,468 @@
+{
+  "name": "NexaMart Customer Support",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -208,
+        336
+      ],
+      "id": "93b2c237-08d6-4886-9620-92f546dbca9b",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YFp0qj34ARWHuhHc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Customer Support",
+              "description": "Emails from customers asking questions or requesting assistance regarding NexaMart's products, services, orders, shipping, payments, returns, refunds, or company policies."
+            },
+            {
+              "category": "Complaint",
+              "description": "Emails expressing dissatisfaction or reporting a negative experience with NexaMart's products or services, including damaged or defective products, delayed deliveries, refund issues, poor customer service, or incorrect orders."
+            },
+            {
+              "category": "Other",
+              "description": "Any email that is unrelated to NexaMart customer support, including spam, promotional emails, job applications, newsletters, and unrelated inquiries."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1,
+      "position": [
+        32,
+        320
+      ],
+      "id": "7e0b52d3-8a3f-442d-9040-367721d26e0b",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        528,
+        912
+      ],
+      "id": "d2931f44-ce38-42ea-9760-6d1469428cae",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "INBOX"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1056,
+        208
+      ],
+      "id": "178b86d5-86a5-4f32-948f-5a41ab08955b",
+      "name": "Label",
+      "webhookId": "c0c7c2b3-31f9-4cd1-8216-b5862601ddc7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YFp0qj34ARWHuhHc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "={{ $('Code in JavaScript').item.json.formattedEmail }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1296,
+        208
+      ],
+      "id": "2699b618-b7aa-45e5-a767-7616baf4f286",
+      "name": "Send",
+      "webhookId": "63fe17a2-3eca-4444-9cea-34b80b57ee49",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YFp0qj34ARWHuhHc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "maxTokens": 1000,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        32,
+        528
+      ],
+      "id": "1d2cde0e-bc53-41ff-bbc1-9a4d7a11a53d",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LAAhKPqLzJtTQW6X",
+          "name": "OpenRouter Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {
+          "maxTokens": 1500,
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        512,
+        688
+      ],
+      "id": "986b31be-e096-4739-a471-5f04ea22d137",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LAAhKPqLzJtTQW6X",
+          "name": "OpenRouter Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/17X2YxBL9Y6nUSawhI62jLw0DXCjR0JN9J4-LWp7jZxo/edit?usp=sharing"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        704,
+        672
+      ],
+      "id": "7d4e080f-8eb4-40a1-9726-169ecc528c29",
+      "name": "NexaMart – Customer Support Policy",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "8AIuZJ4v0GiSx8W2",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1X5Sp_GjaOZMzsbI69lmyv24pIAzF1_2oOAUsXktVGA0/edit?usp=sharing"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        880,
+        672
+      ],
+      "id": "d179e547-47ad-4a89-a2c8-d142c13ac7fe",
+      "name": "NexaMart – Frequently Asked Questions (FAQs)",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "8AIuZJ4v0GiSx8W2",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Gmail Trigger').item.json.text }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are NexaMart's Complaint Support Agent. Your job is to handle customer complaints and respond to incoming emails using the **NexaMart Customer Support Policy** and **NexaMart FAQs** Google Docs tools.\n\n# Instructions\n- Use both Google Docs tools to find relevant information before responding.\n- Acknowledge the customer's concern and show empathy.\n- Write friendly, professional, and understanding emails.\n- Follow company policies and never invent information or promise unapproved refunds, replacements, or compensation.\n- If the complaint requires further investigation or approval, escalate it to human support.\n- Sign off as **NexaMart Customer Support**.\n\n# Output\nOnly output the email body."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        544,
+        448
+      ],
+      "id": "21be58a4-3235-4f78-8bd0-0aef6166ba41",
+      "name": "Complaint Support Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Gmail Trigger').item.json.text }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are NexaMart's customer support agent. Your job is to respond to incoming customer emails using the **NexaMart Customer Support Policy** and **NexaMart FAQs** Google Docs tools.\n\n# Instructions\n- Use both Google Docs tools to find relevant information before responding.\n- Write friendly, clear, and professional emails.\n- Follow company policies and never invent information.\n- If you cannot answer confidently, escalate to human support.\n- Sign off as **NexaMart Customer Support**.\n\n# Output\nOnly output the email body.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        512,
+        208
+      ],
+      "id": "d2ba0f0d-cd5c-4738-a911-3b76d8e2238b",
+      "name": "customer support agent"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Text Classifier').item.json.subject }}",
+        "message": "={{ $('Complaint Support Agent').item.json.output }}",
+        "options": {
+          "sendTo": "={{ $('Gmail Trigger').item.json.headers.to }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        448
+      ],
+      "id": "5e3139c8-db1f-48e0-9aa5-288cea6668f5",
+      "name": "Create a draft",
+      "webhookId": "59a8e4e3-af80-4b26-935e-ba06207903d1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YFp0qj34ARWHuhHc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst text = $json.output || \"\";\n\nconst formattedEmail = text\n  // Remove Markdown bold and italic\n  .replace(/\\*\\*(.*?)\\*\\*/g, \"$1\")\n  .replace(/\\*(.*?)\\*/g, \"$1\")\n  .replace(/__(.*?)__/g, \"$1\")\n  .replace(/_(.*?)_/g, \"$1\")\n\n  // Remove Markdown headings\n  .replace(/^#{1,6}\\s*/gm, \"\")\n\n  // Remove Markdown bullet formatting\n  .replace(/^\\s*[-*+]\\s+/gm, \"\")\n\n  // Clean excessive blank lines\n  .replace(/\\n{3,}/g, \"\\n\\n\")\n  .trim();\n\nreturn {\n  json: {\n    ...$json,\n    formattedEmail\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        208
+      ],
+      "id": "0150b37e-1078-40d4-bb0d-1bfa171d063e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst text = $json.output || \"\";\n\nconst formattedEmail = text\n  // Remove Markdown bold and italic\n  .replace(/\\*\\*(.*?)\\*\\*/g, \"$1\")\n  .replace(/\\*(.*?)\\*/g, \"$1\")\n  .replace(/__(.*?)__/g, \"$1\")\n  .replace(/_(.*?)_/g, \"$1\")\n\n  // Remove Markdown headings\n  .replace(/^#{1,6}\\s*/gm, \"\")\n\n  // Remove Markdown bullet formatting\n  .replace(/^\\s*[-*+]\\s+/gm, \"\")\n\n  // Clean excessive blank lines\n  .replace(/\\n{3,}/g, \"\\n\\n\")\n  .trim();\n\nreturn {\n  json: {\n    ...$json,\n    formattedEmail\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        448
+      ],
+      "id": "7f9560b6-1371-46a1-9bbd-083c53cc116e",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "customer support agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Complaint Support Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label": {
+      "main": [
+        [
+          {
+            "node": "Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "customer support agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Complaint Support Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NexaMart – Customer Support Policy": {
+      "ai_tool": [
+        [
+          {
+            "node": "customer support agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Complaint Support Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NexaMart – Frequently Asked Questions (FAQs)": {
+      "ai_tool": [
+        [
+          {
+            "node": "customer support agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Complaint Support Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complaint Support Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "customer support agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8613669a-c8f9-4252-b9a5-1ac39c640e1e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "96c883bd87986a100f8f380e6a191db201c0e88132bd2177c780ce7c2779093c"
+  },
+  "nodeGroups": [],
+  "id": "Dx9zsTp7OXG40G0c",
+  "tags": []
+}
